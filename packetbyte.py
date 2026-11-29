@@ -31,8 +31,8 @@ NUMERIC_TYPES: dict[str, tuple[str, int]] = {
 }
 
 
-SPECIAL_TYPES: {"bool", "string", "bytes", "vec2", "vec3" }
-SUPPORTED_TYPES: set(NUMERIC_TYPES) | SPECIAL_TYPES
+SPECIAL_TYPES = {"bool", "string", "bytes", "vec2", "vec3" }
+SUPPORTED_TYPES = set(NUMERIC_TYPES) | SPECIAL_TYPES
 IDENTIFIER_CHARS = set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_")
 
 def fail(message: str) -> SchemaError:
