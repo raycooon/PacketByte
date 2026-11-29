@@ -40,6 +40,43 @@ A packet schema might look something like this:
   }
 }
 ```
+## Installation
+
+### Requirements
+
+Before using PacketByte, make sure you have:
+
+- [Git](https://git-scm.com/) installed.
+- [Roblox Studio](https://create.roblox.com/) installed.
+- A local copy of the PacketByte repository.
+
+### Getting PacketByte
+
+Clone the repository:
+
+```bash
+git clone https://github.com/raycooon/PacketByte.git
+```
+
+Navigate into the project directory:
+
+```bash
+cd PacketByte
+```
+
+You now have the PacketByte source code locally.
+
+### Generating your first packet
+
+1. Create a JSON schema for your packet.
+2. Open PacketByte using the project's supported development workflow.
+3. Provide your schema to the generator.
+4. Generate the corresponding Luau module.
+5. Move the generated `.luau` file into your Roblox project.
+
+Once the module is inside your Roblox project, you can require it from your scripts.
+
+**Note:** PacketByte's installation and execution commands may change as the project develops. Check the repository for the latest supported workflow.
 
 PacketByte uses the schema to generate a Luau module.
 
