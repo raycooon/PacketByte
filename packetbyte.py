@@ -138,7 +138,8 @@ def generate_luau(packet_name: str, fields: list[FieldSpec], source_name: str) -
         "\tlocal size = 0",
     ]
 
-    for field in fields:
+    for index, field in enumerate(fields):
+        lines.extend(encode_lines(field, index))
         width = fixed_width(field.type_name)
         if width is not None:
             lines.append(f"\tsize += {width}")
@@ -173,30 +174,43 @@ def generate_luau(packet_name: str, fields: list[FieldSpec], source_name: str) -
     ]
     return "\n".join(lines)
 
-def encode_lines(field: FieldSpec) -> list[str]:
+
+def encode_lines(field: FieldSpec, index: int) -> list[str]:
     name = field.name
     kind = field.type_name
     lines: list[str] = []
+
     if kind in NUMERIC_TYPES:
         suffix, width = NUMERIC_TYPES[kind]
-        lines += [f"\tbuffer.write{suffix}(packetBuffer, offset, data.{name})", f"\toffset += {width}"]
+        lines += [
+            f"\tbuffer.write{suffix}(packetBuffer, offset, data.{name})",
+            f"\toffset += {width}"
+        ]
     elif kind == "bool":
-        lines += [f"\tbuffer.writeu8(packetBuffer, offset, data.{name} and 1 or 0)", "\toffset += 1"]
+        lines += [
+            f"\tbuffer.writeu8(packetBuffer, offset, data.{name} and 1 or 0)",
+            "\toffset += 1"
+        ]
     elif kind in {"string", "bytes"}:
         helper = "requireString" if kind == "string" else "requireBytes"
+        temp = f"_pb_value_{index}"
         lines += [
-            f"\tlocal {name} = {helper}(data.{name}, {luau_string(name)})",
-            f"\tassert(#{name} <= 65535, {luau_string(name + ' exceeds 65535 bytes')})",
-            f"\tbuffer.writeu16(packetBuffer, offset, #{name})",
+            f"\tlocal {temp} = {helper}(data.{name}, {luau_string(name)})",
+            f"\tassert(#{temp} <= 65535, {luau_string(name + ' exceeds 65535 bytes')})",
+            f"\tbuffer.writeu16(packetBuffer, offset, #{temp})",
             "\toffset += 2",
-            f"\tbuffer.writestring(packetBuffer, offset, {name})",
-            f"\toffset += #{name}",
+            f"\tbuffer.writestring(packetBuffer, offset, {temp})",
+            f"\toffset += #{temp}",
         ]
     elif kind in {"vec2", "vec3"}:
         dimensions = 2 if kind == "vec2" else 3
-        for index, component in enumerate(("X", "Y", "Z")[:dimensions]):
-            lines += [f"\tbuffer.writef32(packetBuffer, offset, data.{name}.{component})", "\toffset += 4"]
+        for component in ("X", "Y", "Z")[:dimensions]:
+            lines += [
+                f"\tbuffer.writef32(packetBuffer, offset, data.{name}.{component})",
+                "\toffset += 4"
+            ]
     return lines
+
 
 
 def decode_lines(field: FieldSpec) -> list[str]:
