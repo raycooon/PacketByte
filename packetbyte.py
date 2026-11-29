@@ -147,13 +147,13 @@ def generate_luau(packet_name: str, fields: list[FieldSpec], source_name: str) -
             lines.append(f"\tsize += 2 + #({helper}(data.{field.name}, {luau_string(field.name)}))")
 
     lines += [
-        "\tlocal b = buffer.create(size)",
+        "\tlocal packetBuffer = buffer.create(size)",
         "\tlocal offset = 0",
     ]
     for field in fields:
         lines.extend(encode_lines(field))
     lines += [
-        "\treturn b",
+        "\treturn packetBuffer",
         "end",
         "",
         "function Packet.decode(b: buffer): {[string]: any}",
@@ -179,23 +179,23 @@ def encode_lines(field: FieldSpec) -> list[str]:
     lines: list[str] = []
     if kind in NUMERIC_TYPES:
         suffix, width = NUMERIC_TYPES[kind]
-        lines += [f"\tbuffer.write{suffix}(b, offset, data.{name})", f"\toffset += {width}"]
+        lines += [f"\tbuffer.write{suffix}(packetBuffer, offset, data.{name})", f"\toffset += {width}"]
     elif kind == "bool":
-        lines += [f"\tbuffer.writeu8(b, offset, data.{name} and 1 or 0)", "\toffset += 1"]
+        lines += [f"\tbuffer.writeu8(packetBuffer, offset, data.{name} and 1 or 0)", "\toffset += 1"]
     elif kind in {"string", "bytes"}:
         helper = "requireString" if kind == "string" else "requireBytes"
         lines += [
             f"\tlocal {name} = {helper}(data.{name}, {luau_string(name)})",
             f"\tassert(#{name} <= 65535, {luau_string(name + ' exceeds 65535 bytes')})",
-            f"\tbuffer.writeu16(b, offset, #{name})",
+            f"\tbuffer.writeu16(packetBuffer, offset, #{name})",
             "\toffset += 2",
-            f"\tbuffer.writestring(b, offset, {name})",
+            f"\tbuffer.writestring(packetBuffer, offset, {name})",
             f"\toffset += #{name}",
         ]
     elif kind in {"vec2", "vec3"}:
         dimensions = 2 if kind == "vec2" else 3
         for index, component in enumerate(("X", "Y", "Z")[:dimensions]):
-            lines += [f"\tbuffer.writef32(b, offset, data.{name}.{component})", "\toffset += 4"]
+            lines += [f"\tbuffer.writef32(packetBuffer, offset, data.{name}.{component})", "\toffset += 4"]
     return lines
 
 
