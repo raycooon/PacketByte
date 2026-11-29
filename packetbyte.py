@@ -138,8 +138,7 @@ def generate_luau(packet_name: str, fields: list[FieldSpec], source_name: str) -
         "\tlocal size = 0",
     ]
 
-    for index, field in enumerate(fields):
-        lines.extend(encode_lines(field, index))
+    for field in fields:
         width = fixed_width(field.type_name)
         if width is not None:
             lines.append(f"\tsize += {width}")
@@ -151,8 +150,8 @@ def generate_luau(packet_name: str, fields: list[FieldSpec], source_name: str) -
         "\tlocal packetBuffer = buffer.create(size)",
         "\tlocal offset = 0",
     ]
-    for field in fields:
-        lines.extend(encode_lines(field))
+    for index, field in enumerate(fields):
+        lines.extend(encode_lines(field, index))
     lines += [
         "\treturn packetBuffer",
         "end",
