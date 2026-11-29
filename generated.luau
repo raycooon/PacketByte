@@ -22,23 +22,23 @@ function Packet.encode(data: {[string]: any}): buffer
 	size += 8
 	size += 1
 	size += 2 + #(requireString(data.action, "action"))
-	local b = buffer.create(size)
+	local packetBuffer = buffer.create(size)
 	local offset = 0
-	buffer.writeu16(b, offset, data.sequence)
+	buffer.writeu16(packetBuffer, offset, data.sequence)
 	offset += 2
-	buffer.writef32(b, offset, data.move.X)
+	buffer.writef32(packetBuffer, offset, data.move.X)
 	offset += 4
-	buffer.writef32(b, offset, data.move.Y)
+	buffer.writef32(packetBuffer, offset, data.move.Y)
 	offset += 4
-	buffer.writeu8(b, offset, data.jump and 1 or 0)
+	buffer.writeu8(packetBuffer, offset, data.jump and 1 or 0)
 	offset += 1
-	local action = requireString(data.action, "action")
-	assert(#action <= 65535, "action exceeds 65535 bytes")
-	buffer.writeu16(b, offset, #action)
+	local _pb_value_3 = requireString(data.action, "action")
+	assert(#_pb_value_3 <= 65535, "action exceeds 65535 bytes")
+	buffer.writeu16(packetBuffer, offset, #_pb_value_3)
 	offset += 2
-	buffer.writestring(b, offset, action)
-	offset += #action
-	return b
+	buffer.writestring(packetBuffer, offset, _pb_value_3)
+	offset += #_pb_value_3
+	return packetBuffer
 end
 
 function Packet.decode(b: buffer): {[string]: any}
